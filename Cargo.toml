@@ -20,7 +20,7 @@ openh264-sys2 = { path = "openh264-sys2", version = "0.9.0", default-features = 
 # Others
 libloading = "0.9.0"
 sha2 = "0.11.1"
-cc = "1.0"
+cc = "1.2.8"
 walkdir = "2.3"
 nasm-rs = "0.3.0"
 wide = "1.1.1"

@@ -278,9 +278,8 @@ mod source_build {
             cc_build.flag_if_supported("-fstack-protector-all");
         }
 
-        // cl.exe cannot assemble .S files.
-        // TODO: generalize try_compile_nasm and invoke armasm64.exe.
-        if !matches!(target.os, TargetOs::Windows) {
+        // cl.exe cannot assemble .S files, but clang-cl can (`CXX=clang-cl`).
+        if !matches!(target.os, TargetOs::Windows) || cc_build.get_compiler().is_like_clang_cl() {
             match target.arch {
                 TargetArch::Arm => {
                     cc_build.define("HAVE_NEON", None);
