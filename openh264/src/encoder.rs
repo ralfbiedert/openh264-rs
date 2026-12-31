@@ -355,8 +355,19 @@ pub struct QpRange {
 impl QpRange {
     /// Limit the quantization of the encoder to the given range.
     ///
-    /// Valid values for `min` and `max` are between 0 and 51, where 0
-    /// represents highest quality and 51 the strongest compression.
+    /// In H.264, QP values run from 0 to 51, where lower values mean
+    /// higher quality (and larger output).
+    ///
+    /// OpenH264, however, also uses `0` in this setting as a "not set"
+    /// marker: with any rate control mode except [`RateControlMode::Off`],
+    /// a bound of `0` makes the encoder substitute its own defaults —
+    /// `12..=42` for camera content, `26..=35` for
+    /// [`UsageType::ScreenContentRealTime`] — rather than honoring QP 0.
+    /// Requesting QP 0 through this range is therefore impossible, and
+    /// `(0, 51)` acts as "let the encoder pick".
+    ///
+    /// Independently of this, a `min` below `12` is clamped up to `12`,
+    /// and with [`RateControlMode::Off`] the range is ignored entirely.
     ///
     /// # Panics
     ///
@@ -371,6 +382,10 @@ impl QpRange {
 }
 
 impl Default for QpRange {
+    /// The "unset" range: with rate control enabled, OpenH264 replaces it
+    /// with `12..=42` (camera) or `26..=35` (screen content).
+    ///
+    /// See [`QpRange::new`] for details.
     fn default() -> Self {
         Self { min: 0, max: 51 }
     }
@@ -751,7 +766,10 @@ impl EncoderConfig {
         self
     }
 
-    /// Set the balance between compression and size
+    /// Set the balance between compression and size.
+    ///
+    /// Only meaningful with rate control enabled; OpenH264 clamps or
+    /// substitutes some values. See [`QpRange::new`] for details.
     pub const fn qp(mut self, value: QpRange) -> Self {
         self.qp = value;
         self
